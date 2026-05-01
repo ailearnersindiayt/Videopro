@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Script Navigator — AI Learners India</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fbfaf4;
+    --surface: #ffffff;
+    --text: #1f1f1f;
+    --muted: #6b6b6b;
+    --border: #e6e3da;
+    --accent: #20808d;
+    --accent-soft: #e3f0f1;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
+    --radius: 14px;
+    --radius-sm: 10px;
+    --font-sans: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    --font-serif: 'Fraunces', Georgia, serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  [data-theme="dark"] {
+    --bg: #191a1a;
+    --surface: #232425;
+    --text: #f1efe7;
+    --muted: #a0a0a0;
+    --border: #2f3132;
+    --accent: #4cc4d3;
+    --accent-soft: #1e3538;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 12px 32px rgba(0,0,0,.4);
+  }
+
+  [data-theme="warm"] {
+    --bg: #f3ebde;
+    --surface: #fbf6ec;
+    --text: #2a2622;
+    --muted: #6f655a;
+    --border: #e2d6c2;
+    --accent: #b85c2c;
+    --accent-soft: #f1dfd0;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    transition: background .25s ease, color .25s ease;
+  }
+
+  .app { min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 600; letter-spacing: -0.01em;
+  }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #000));
+    display: grid; place-items: center; color: white; font-weight: 700; font-size: 14px;
+  }
+  .brand-title { font-size: 15px; }
+  .brand-sub { color: var(--muted); font-size: 13px; margin-left: 4px; }
+
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    appearance: none; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); padding: 10px 16px; border-radius: var(--radius-sm);
+    font: inherit; font-weight: 500; cursor: pointer;
+    transition: transform .05s ease, background .15s ease, border-color .15s ease;
+  }
+  .btn:hover { border-color: color-mix(in srgb, var(--text) 25%, var(--border)); }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary {
+    background: var(--accent); color: white; border-color: var(--accent);
+  }
+  .btn-primary:hover { filter: brightness(.95); }
+  .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+  .btn-ghost:hover { color: var(--text); background: var(--surface); }
+  .btn-icon { padding: 8px 10px; }
+
+  /* ---------- Screens ---------- */
+  .screen { flex: 1; display: none; }
+  .screen.active { display: flex; }
+
+  /* ---------- Paste ---------- */
+  #screen-paste { flex-direction: column; align-items: center; padding: 56px 24px; }
+  .container { width: 100%; max-width: 760px; }
+  .h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 600; letter-spacing: -0.02em;
+    margin: 0 0 12px;
+  }
+  .lede { color: var(--muted); font-size: 17px; line-height: 1.55; margin: 0 0 28px; }
+
+  .textarea-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 14px;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .textarea-wrap:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+  textarea#script-input {
+    width: 100%; min-height: 320px;
+    border: 0; outline: 0; resize: vertical;
+    font: inherit; color: var(--text); background: transparent;
+    line-height: 1.6; font-size: 15px;
+  }
+
+  .row { display: flex; align-items: center; justify-content: space-between; margin-top: 18px; gap: 12px; flex-wrap: wrap; }
+  .hint { color: var(--muted); font-size: 13px; }
+  .kbd {
+    font-family: var(--font-mono);
+    font-size: 12px; padding: 2px 6px;
+    border: 1px solid var(--border); border-bottom-width: 2px;
+    border-radius: 6px; background: var(--surface); color: var(--muted);
+  }
+
+  /* ---------- Setup ---------- */
+  #screen-setup { flex-direction: column; align-items: center; padding: 40px 24px 56px; }
+  .setup-grid {
+    display: grid; grid-template-columns: 1fr; gap: 24px;
+    width: 100%; max-width: 980px;
+  }
+  @media (min-width: 880px) {
+    .setup-grid { grid-template-columns: 360px 1fr; }
+  }
+  .panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow);
+  }
+  .panel h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 14px; font-weight: 600; }
+  .field { margin-bottom: 18px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+
+  .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .theme-card {
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 12px; cursor: pointer; text-align: left;
+    background: var(--surface); transition: border-color .15s ease, transform .05s ease;
+  }
+  .theme-card:hover { border-color: color-mix(in srgb, var(--text) 25%, var(--border)); }
+  .theme-card.selected { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .theme-swatch { height: 36px; border-radius: 8px; margin-bottom: 8px; border: 1px solid var(--border); }
+  .theme-name { font-size: 13px; font-weight: 500; }
+
+  .font-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .font-card {
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 10px 12px; cursor: pointer; background: var(--surface);
+    transition: border-color .15s ease;
+    font-size: 18px;
+  }
+  .font-card.selected { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .font-card .label { display: block; font-family: var(--font-sans); font-size: 11px; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: .06em; }
+
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .range-row { display: flex; align-items: center; gap: 12px; }
+  .range-val { font-family: var(--font-mono); font-size: 12px; color: var(--muted); min-width: 46px; text-align: right; }
+
+  .preview {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    min-height: 320px;
+    display: grid; place-items: center;
+    text-align: center;
+    overflow: hidden;
+  }
+  .preview-inner { max-width: 720px; }
+  .preview-meta { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+  .preview-text { line-height: 1.4; }
+
+  .setup-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    width: 100%; max-width: 980px; margin-top: 22px; gap: 12px; flex-wrap: wrap;
+  }
+  .points-count { color: var(--muted); font-size: 13px; }
+
+  /* ---------- Navigator ---------- */
+  #screen-nav {
+    position: relative; flex-direction: column;
+    background: var(--bg);
+  }
+  .nav-top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 24px; color: var(--muted); font-size: 13px;
+  }
+  .progress {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--font-mono); font-size: 13px;
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 999px;
+  }
+  .progress-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+  .nav-stage {
+    flex: 1; display: grid; place-items: center;
+    padding: 40px clamp(48px, 8vw, 120px);
+    position: relative;
+  }
+  .point {
+    text-align: center;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    max-width: min(1100px, 90vw);
+    animation: fadeIn .25s ease;
+  }
+  .point.serif { font-family: var(--font-serif); font-weight: 600; }
+  .point.sans  { font-family: var(--font-sans); font-weight: 600; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .chev {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    display: grid; place-items: center; cursor: pointer;
+    transition: opacity .15s ease, color .15s ease, border-color .15s ease;
+    opacity: .55;
+  }
+  .chev:hover { opacity: 1; color: var(--text); border-color: color-mix(in srgb, var(--text) 30%, var(--border)); }
+  .chev.left { left: 24px; }
+  .chev.right { right: 24px; }
+  .chev:disabled { opacity: .15; cursor: not-allowed; }
+
+  .nav-bottom {
+    display: flex; align-items: center; justify-content: center; gap: 16px;
+    padding: 18px 24px 28px; color: var(--muted); font-size: 13px;
+  }
+  .nav-bottom .kbd-group { display: inline-flex; gap: 6px; align-items: center; }
+
+  /* Hide everything but stage during recording */
+  body.zen .topbar,
+  body.zen .nav-top,
+  body.zen .nav-bottom,
+  body.zen .chev { opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+  body.zen .nav-top { padding: 8px 24px; }
+
+  /* ---------- Misc ---------- */
+  .toggle-zen {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--muted); font-size: 12px;
+  }
+  .switch {
+    position: relative; width: 32px; height: 18px;
+    background: var(--border); border-radius: 999px;
+    cursor: pointer; transition: background .15s ease;
+  }
+  .switch::after {
+    content: ''; position: absolute; top: 2px; left: 2px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: white; transition: transform .15s ease;
+    box-shadow: 0 1px 2px rgba(0,0,0,.2);
+  }
+  .switch.on { background: var(--accent); }
+  .switch.on::after { transform: translateX(14px); }
+
+  .icon { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Screen reader only */
+  .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+</style>
+</head>
+<body data-theme="light">
+<div class="app">
+
+  <!-- ============== TOP BAR ============== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <div>
+        <div class="brand-title">Script Navigator <span class="brand-sub">· AI Learners India</span></div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost btn-icon" id="theme-toggle" title="Toggle dark mode" aria-label="Toggle dark mode">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============== SCREEN 1: PASTE ============== -->
+  <section class="screen active" id="screen-paste">
+    <div class="container">
+      <h1 class="h1">Paste your script.</h1>
+      <p class="lede">Drop the full script below. It'll auto-split into points — numbered lists, paragraphs, or single lines, whatever you've written.</p>
+
+      <div class="textarea-wrap">
+        <textarea id="script-input" placeholder="Paste your script here…&#10;&#10;1. First point&#10;2. Second point&#10;3. Third point&#10;&#10;…or paragraphs separated by a blank line."></textarea>
+      </div>
+
+      <div class="row">
+        <div class="hint">Tip: numbered lines, paragraphs, or one-per-line all work.</div>
+        <button class="btn btn-primary" id="btn-continue">Continue →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== SCREEN 2: SETUP ============== -->
+  <section class="screen" id="screen-setup">
+    <div class="container" style="max-width: 980px;">
+      <h1 class="h1" style="font-size: clamp(26px, 3.5vw, 34px); margin-bottom: 6px;">Set the stage.</h1>
+      <p class="lede" style="margin-bottom: 24px;">Pick a look. The preview updates as you tweak.</p>
+
+      <div class="setup-grid">
+        <!-- Controls -->
+        <div class="panel">
+          <h2>Theme</h2>
+          <div class="theme-grid" id="theme-grid">
+            <button class="theme-card selected" data-theme="light">
+              <div class="theme-swatch" style="background: linear-gradient(135deg,#fbfaf4 50%,#20808d 50%);"></div>
+              <div class="theme-name">Light</div>
+            </button>
+            <button class="theme-card" data-theme="dark">
+              <div class="theme-swatch" style="background: linear-gradient(135deg,#191a1a 50%,#4cc4d3 50%);"></div>
+              <div class="theme-name">Dark</div>
+            </button>
+            <button class="theme-card" data-theme="warm">
+              <div class="theme-swatch" style="background: linear-gradient(135deg,#f3ebde 50%,#b85c2c 50%);"></div>
+              <div class="theme-name">Warm</div>
+            </button>
+          </div>
+
+          <div style="height: 18px;"></div>
+          <h2>Typeface</h2>
+          <div class="font-grid" id="font-grid">
+            <button class="font-card selected" data-font="sans" style="font-family: 'Inter', sans-serif;">
+              Aa Script
+              <span class="label">Inter · Sans</span>
+            </button>
+            <button class="font-card" data-font="serif" style="font-family: 'Fraunces', serif;">
+              Aa Script
+              <span class="label">Fraunces · Serif</span>
+            </button>
+          </div>
+
+          <div style="height: 18px;"></div>
+          <h2>Size</h2>
+          <div class="field">
+            <div class="range-row">
+              <input type="range" id="size-range" min="32" max="120" step="2" value="64" />
+              <div class="range-val" id="size-val">64px</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preview -->
+        <div>
+          <div class="panel" style="padding: 0;">
+            <div class="preview" id="preview">
+              <div class="preview-inner">
+                <div class="preview-meta">Preview · point 1 of <span id="preview-total">0</span></div>
+                <div class="preview-text point sans" id="preview-text" style="font-size: 64px;">
+                  Your first point will appear here.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="setup-footer">
+        <div>
+          <button class="btn btn-ghost" id="btn-back-paste">← Back</button>
+          <span class="points-count" id="points-count" style="margin-left: 10px;"></span>
+        </div>
+        <button class="btn btn-primary" id="btn-start">Start ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== SCREEN 3: NAVIGATOR ============== -->
+  <section class="screen" id="screen-nav">
+    <div class="nav-top">
+      <button class="btn btn-ghost" id="btn-back-setup">← Edit</button>
+      <div class="progress">
+        <span class="progress-dot"></span>
+        <span id="prog-current">1</span>
+        <span style="color: var(--border);">/</span>
+        <span id="prog-total">1</span>
+      </div>
+      <label class="toggle-zen">
+        <span>Zen</span>
+        <span class="switch" id="zen-switch" role="switch" aria-checked="false" tabindex="0"></span>
+      </label>
+    </div>
+
+    <div class="nav-stage">
+      <button class="chev left" id="chev-left" aria-label="Previous point">
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+
+      <div class="point sans" id="point-text">…</div>
+
+      <button class="chev right" id="chev-right" aria-label="Next point">
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+
+    <div class="nav-bottom">
+      <span class="kbd-group"><span class="kbd">←</span> <span class="kbd">→</span> navigate</span>
+      <span>·</span>
+      <span class="kbd-group"><span class="kbd">Home</span> first</span>
+      <span>·</span>
+      <span class="kbd-group"><span class="kbd">End</span> last</span>
+      <span>·</span>
+      <span class="kbd-group"><span class="kbd">Esc</span> back</span>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(() => {
+  // ---------- State ----------
+  const state = {
+    points: [],
+    index: 0,
+    theme: 'light',
+    font: 'sans',     // 'sans' | 'serif'
+    size: 64,
+  };
+
+  // ---------- Helpers ----------
+  const $ = (id) => document.getElementById(id);
+  const setTheme = (t) => {
+    state.theme = t;
+    document.body.dataset.theme = t;
+  };
+
+  // ---------- Smart split ----------
+  function splitScript(raw) {
+    const text = raw.replace(/\r\n/g, '\n').trim();
+    if (!text) return [];
+
+    // 1. Numbered lists like "1." "2)" "1:" at line start
+    const numberedRe = /^\s*\d{1,3}[\.\)\:]\s+/m;
+    if (numberedRe.test(text)) {
+      const parts = text.split(/\n(?=\s*\d{1,3}[\.\)\:]\s+)/);
+      return parts
+        .map(p => p.replace(/^\s*\d{1,3}[\.\)\:]\s+/, '').trim())
+        .filter(Boolean);
+    }
+
+    // 2. Bullet markers like "- " or "• " or "* "
+    const bulletRe = /^\s*[-•*]\s+/m;
+    if (bulletRe.test(text)) {
+      const parts = text.split(/\n(?=\s*[-•*]\s+)/);
+      return parts
+        .map(p => p.replace(/^\s*[-•*]\s+/, '').trim())
+        .filter(Boolean);
+    }
+
+    // 3. Custom delimiter "---"
+    if (/\n\s*---+\s*\n/.test(text)) {
+      return text.split(/\n\s*---+\s*\n/).map(s => s.trim()).filter(Boolean);
+    }
+
+    // 4. Blank line separated paragraphs
+    if (/\n\s*\n/.test(text)) {
+      return text.split(/\n\s*\n+/).map(s => s.trim()).filter(Boolean);
+    }
+
+    // 5. Single newlines
+    return text.split(/\n+/).map(s => s.trim()).filter(Boolean);
+  }
+
+  // ---------- Screens ----------
+  function showScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    $('screen-' + name).classList.add('active');
+  }
+
+  // ---------- Paste ----------
+  $('btn-continue').addEventListener('click', () => {
+    const raw = $('script-input').value;
+    const points = splitScript(raw);
+    if (points.length === 0) {
+      $('script-input').focus();
+      return;
+    }
+    state.points = points;
+    state.index = 0;
+    updateSetupPreview();
+    showScreen('setup');
+  });
+
+  // ---------- Setup ----------
+  function updateSetupPreview() {
+    const first = state.points[0] || 'Your first point will appear here.';
+    $('preview-text').textContent = first;
+    $('preview-text').className = 'preview-text point ' + state.font;
+    $('preview-text').style.fontSize = state.size + 'px';
+    $('preview-total').textContent = state.points.length;
+    $('points-count').textContent = state.points.length + ' point' + (state.points.length === 1 ? '' : 's') + ' detected';
+  }
+
+  document.querySelectorAll('#theme-grid .theme-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('#theme-grid .theme-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      setTheme(card.dataset.theme);
+    });
+  });
+
+  document.querySelectorAll('#font-grid .font-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('#font-grid .font-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      state.font = card.dataset.font;
+      updateSetupPreview();
+    });
+  });
+
+  $('size-range').addEventListener('input', (e) => {
+    state.size = parseInt(e.target.value, 10);
+    $('size-val').textContent = state.size + 'px';
+    updateSetupPreview();
+  });
+
+  $('btn-back-paste').addEventListener('click', () => showScreen('paste'));
+
+  $('btn-start').addEventListener('click', () => {
+    state.index = 0;
+    renderNav();
+    showScreen('nav');
+  });
+
+  // ---------- Navigator ----------
+  function renderNav() {
+    const el = $('point-text');
+    el.className = 'point ' + state.font;
+    el.style.fontSize = state.size + 'px';
+    el.textContent = state.points[state.index] || '';
+    $('prog-current').textContent = state.index + 1;
+    $('prog-total').textContent = state.points.length;
+    $('chev-left').disabled = state.index === 0;
+    $('chev-right').disabled = state.index >= state.points.length - 1;
+    // re-trigger animation
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = '';
+  }
+
+  function go(delta) {
+    const next = Math.min(Math.max(state.index + delta, 0), state.points.length - 1);
+    if (next === state.index) return;
+    state.index = next;
+    renderNav();
+  }
+  function goTo(i) {
+    const next = Math.min(Math.max(i, 0), state.points.length - 1);
+    if (next === state.index) return;
+    state.index = next;
+    renderNav();
+  }
+
+  $('chev-left').addEventListener('click', () => go(-1));
+  $('chev-right').addEventListener('click', () => go(1));
+  $('btn-back-setup').addEventListener('click', () => showScreen('setup'));
+
+  // Zen toggle
+  const zenSwitch = $('zen-switch');
+  zenSwitch.addEventListener('click', toggleZen);
+  zenSwitch.addEventListener('keydown', (e) => {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleZen(); }
+  });
+  function toggleZen() {
+    const on = document.body.classList.toggle('zen');
+    zenSwitch.classList.toggle('on', on);
+    zenSwitch.setAttribute('aria-checked', on ? 'true' : 'false');
+  }
+
+  // Keyboard
+  document.addEventListener('keydown', (e) => {
+    const onNav = $('screen-nav').classList.contains('active');
+    if (!onNav) return;
+    // ignore if typing somewhere
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'TEXTAREA' || tag === 'INPUT') return;
+
+    switch (e.key) {
+      case 'ArrowRight':
+      case 'PageDown':
+      case ' ':
+        e.preventDefault(); go(1); break;
+      case 'ArrowLeft':
+      case 'PageUp':
+        e.preventDefault(); go(-1); break;
+      case 'Home':
+        e.preventDefault(); goTo(0); break;
+      case 'End':
+        e.preventDefault(); goTo(state.points.length - 1); break;
+      case 'Escape':
+        e.preventDefault(); showScreen('setup'); break;
+      case 'z':
+      case 'Z':
+        e.preventDefault(); toggleZen(); break;
+    }
+  });
+
+  // ---------- Top bar theme toggle (cycles) ----------
+  $('theme-toggle').addEventListener('click', () => {
+    const order = ['light', 'dark', 'warm'];
+    const next = order[(order.indexOf(state.theme) + 1) % order.length];
+    setTheme(next);
+    document.querySelectorAll('#theme-grid .theme-card').forEach(c => {
+      c.classList.toggle('selected', c.dataset.theme === next);
+    });
+  });
+
+  // ---------- Init ----------
+  setTheme('light');
+})();
+</script>
+</body>
+</html>
